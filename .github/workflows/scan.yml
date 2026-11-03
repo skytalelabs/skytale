@@ -1,0 +1,18 @@
+# The scanner on its own source: every push to main and every pull request
+# runs the action from this checkout, so a change to action.yml or ci/ is
+# exercised before a release carries it.
+name: Scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          api-key: ${{ secrets.SKYTALE_API_KEY }}
