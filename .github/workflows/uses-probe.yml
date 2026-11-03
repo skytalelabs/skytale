@@ -1,0 +1,24 @@
+name: uses-probe
+on: pull_request
+jobs:
+  url-form-full-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: https://github.com/skytalelabs/skytale@v1.0.0+830eb6911922e38ef01b6a60a14977fc7a19d959.20261103T1338
+        with: {api-key: "${{ secrets.SKYTALE_API_KEY }}"}
+  short-form-v1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: skytalelabs/skytale@v1
+        with: {api-key: "${{ secrets.SKYTALE_API_KEY }}"}
+  short-form-full-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: skytalelabs/skytale@v1.0.0+830eb6911922e38ef01b6a60a14977fc7a19d959.20261103T1338
+        with: {api-key: "${{ secrets.SKYTALE_API_KEY }}"}
