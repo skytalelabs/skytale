@@ -1,0 +1,69 @@
+name: Skytale Vulnerability Scanner
+description: >-
+  Audit the dependencies a pull request adds, encrypted on the runner, and
+  mark each vulnerable pin on the line that adds it. Runs on GitHub Actions,
+  Gitea Actions and Forgejo Actions.
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  api-key:
+    description: >-
+      Your Skytale API key, from the api_key= line of
+      ~/.skytale/config after you install the scanner
+      (see the README). Keep it in a secret.
+    required: true
+  scope:
+    description: >-
+      changed: only the pins the change adds (needs base). all: every
+      manifest in the repository. Default: changed when there is a base,
+      otherwise all.
+    default: ''
+  base:
+    description: >-
+      The commit the change is judged against. Default: the pull request's
+      base, or the commit before a push.
+    default: ${{ github.event.pull_request.base.sha || github.event.before }}
+  fail-on:
+    description: >-
+      Fail the step when a pin is affected: any (default), high (high or
+      critical), critical, exploited (known exploited, or exploitation
+      reported active), or never.
+    default: any
+  home:
+    description: >-
+      Where the scanner keeps its keys and settings. Default:
+      ~/.skytale-ci, so a persistent runner makes its
+      keys once rather than on every run.
+    default: ''
+
+outputs:
+  affected:
+    description: The number of affected pins.
+    value: ${{ steps.audit.outputs.affected }}
+  exploited:
+    description: The number of affected pins with a known-exploited advisory.
+    value: ${{ steps.audit.outputs.exploited }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install the scanner
+      id: install
+      shell: bash
+      env:
+        SVS_ACTION_HOME: ${{ inputs.home }}
+      run: bash "$GITHUB_ACTION_PATH/ci/install.sh"
+    - name: Audit the dependencies
+      id: audit
+      shell: bash
+      env:
+        SKYTALE_API_KEY: ${{ inputs.api-key }}
+        SKYTALE_HOME: ${{ steps.install.outputs.home }}
+        SKYTALE_NO_UPDATE: '1'
+        SVS_BIN: ${{ steps.install.outputs.bin }}
+        SVS_SCOPE: ${{ inputs.scope }}
+        SVS_BASE: ${{ inputs.base }}
+        SVS_FAIL_ON: ${{ inputs.fail-on }}
+      run: node "$GITHUB_ACTION_PATH/ci/audit.mjs"

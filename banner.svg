@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0.4">
+<stop offset="0.000" stop-color="#00ffff"/>
+<stop offset="0.143" stop-color="#00d7ff"/>
+<stop offset="0.286" stop-color="#00afff"/>
+<stop offset="0.429" stop-color="#5fafff"/>
+<stop offset="0.571" stop-color="#87afff"/>
+<stop offset="0.714" stop-color="#8787ff"/>
+<stop offset="0.857" stop-color="#af87ff"/>
+<stop offset="1.000" stop-color="#87d7ff"/>
+</linearGradient></defs>
+<rect width="700" height="300" rx="10" fill="#0d1117"/>
+<text x="24" y="40" font-size="18" font-weight="bold" fill="url(#g)">
+<tspan x="24" dy="0">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;_&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;_&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;_</tspan>
+<tspan x="24" dy="21">&#160;&#160;&#160;&#160;___|&#160;|&#160;___&#160;&#160;&#160;_|&#160;|_&#160;__&#160;_|&#160;|&#160;___</tspan>
+<tspan x="24" dy="21">&#160;&#160;&#160;/&#160;__|&#160;|/&#160;/&#160;|&#160;|&#160;|&#160;__/&#160;_`&#160;|&#160;|/&#160;_&#160;\&#160;</tspan>
+<tspan x="24" dy="21">&#160;&#160;&#160;\__&#160;\&#160;&#160;&#160;&lt;|&#160;|_|&#160;|&#160;||&#160;(_|&#160;|&#160;|&#160;&#160;__/</tspan>
+<tspan x="24" dy="21">&#160;&#160;&#160;|___/_|\_\\__,&#160;|\__\__,_|_|\___|</tspan>
+<tspan x="24" dy="21">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;|___/</tspan>
+</text>
+<text x="54" y="196" font-size="14" font-weight="bold" fill="#5fd7ff">Skytale Vulnerability Scanner</text>
+<text x="54" y="218" font-size="14" font-weight="normal" fill="#5fafaf">Encrypted dependency audits built on fully homomorphic encryption (FHE).</text>
+<text x="54" y="240" font-size="14" font-weight="normal" fill="#5fafaf">Your package names leave as ciphertext the server cannot decrypt.</text>
+<text x="54" y="262" font-size="14" font-weight="normal" fill="#5fafaf">FHEasy Mode.</text>
+</svg>
