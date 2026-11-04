@@ -34,8 +34,8 @@ inputs:
   home:
     description: >-
       Where the scanner keeps its keys and settings. Default:
-      ~/.skytale-ci, so a persistent runner makes its
-      keys once rather than on every run.
+      ~/.skytale-ci. Cached between jobs, so a hosted runner
+      downloads the scanner and makes its keys once, not on every run.
     default: ''
 
 outputs:
@@ -49,11 +49,28 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Name the cache
+      id: cache
+      shell: bash
+      env:
+        SKYTALE_API_KEY: ${{ inputs.api-key }}
+        SVS_ACTION_HOME: ${{ inputs.home }}
+        SVS_RUNNER: ${{ runner.os }}-${{ runner.arch }}
+      run: bash "$GITHUB_ACTION_PATH/ci/cache_key.sh"
+    # The key never matches, so the newest home under the prefix is restored
+    # and the save below names it by the version it then holds.
+    - name: Restore the scanner and its keys
+      id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.cache.outputs.home }}
+        key: ${{ steps.cache.outputs.prefix }}${{ github.run_id }}
+        restore-keys: ${{ steps.cache.outputs.prefix }}
     - name: Install the scanner
       id: install
       shell: bash
       env:
-        SVS_ACTION_HOME: ${{ inputs.home }}
+        SVS_ACTION_HOME: ${{ steps.cache.outputs.home }}
       run: bash "$GITHUB_ACTION_PATH/ci/install.sh"
     - name: Audit the dependencies
       id: audit
@@ -67,3 +84,11 @@ runs:
         SVS_BASE: ${{ inputs.base }}
         SVS_FAIL_ON: ${{ inputs.fail-on }}
       run: node "$GITHUB_ACTION_PATH/ci/audit.mjs"
+    # Saved after the audit, findings or not, unless the restored home already
+    # held this version: then its binary and keys are the ones just used.
+    - name: Save the scanner and its keys
+      if: ${{ always() && steps.install.outcome == 'success' && steps.restore.outputs.cache-matched-key != format('{0}{1}', steps.cache.outputs.prefix, steps.install.outputs.version) }}
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.cache.outputs.home }}
+        key: ${{ steps.cache.outputs.prefix }}${{ steps.install.outputs.version }}

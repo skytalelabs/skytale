@@ -12,8 +12,8 @@ PRODUCT=skytale
 BASE_URL="${SKYTALE_DOWNLOAD_URL:-https://skytalelabs.com/releases}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TEMP="${RUNNER_TEMP:-$(mktemp -d)}"
-# Persistent by default: a fresh home makes and uploads 10 MB of keys every run.
-HOME_DIR="${SVS_ACTION_HOME:-$HOME/.$PRODUCT-ci}"
+# The home cache_key.sh named, so a cached binary is found where it was saved.
+HOME_DIR="${SVS_ACTION_HOME:?cache_key.sh names the home}"
 
 case "$(uname -s)-$(uname -m)" in
     Linux-x86_64) PLATFORM=linux-x86_64 ;;
@@ -67,4 +67,5 @@ echo "Installed $("$BIN" --version | head -1)"
 {
     echo "home=$HOME_DIR"
     echo "bin=$BIN"
+    echo "version=$(cat "$HOME_DIR/bin/VERSION")"
 } >> "${GITHUB_OUTPUT:-/dev/null}"

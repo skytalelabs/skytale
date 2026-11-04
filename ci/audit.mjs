@@ -4,8 +4,9 @@
 // the totals go to the step summary, and the exit status follows fail-on.
 // Plain Node.js, no dependencies: it runs on any runner that runs actions.
 import { spawn, execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { createHmac } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
 import { LockFollowUp } from "./lockdiff.mjs";
@@ -53,6 +54,22 @@ export function judgedFrom(base) {
   console.log(`::warning::No merge base with ${base} in this checkout (shallow clone?); ` +
     "diffing against it directly. Check out with fetch-depth: 0 for an exact result.");
   return base;
+}
+
+/** The id the scanner wraps its key file under, derived from the API key.
+ * The scanner reads it from <home>/data/device_id ahead of the machine id,
+ * so a home cached between jobs opens on any runner that holds the secret
+ * and on none that does not. Written once: a later run keeps its keys. */
+export const deviceIdFor = (apiKey) =>
+  createHmac("sha256", apiKey).update("skytale-ci device id").digest("hex");
+
+export function bindHome(home, apiKey) {
+  const dir = join(home, "data");
+  const path = join(dir, "device_id");
+  if (existsSync(path)) return false;
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  writeFileSync(path, deviceIdFor(apiKey) + "\n", { mode: 0o600 });
+  return true;
 }
 
 /** The audit tool over the scanner's MCP server on stdin and stdout. */
@@ -212,6 +229,7 @@ async function main(env) {
     from = judgedFrom(env.SVS_BASE);
     if (!from) throw new Error(`scope changed needs a base commit; ${env.SVS_BASE || "none"} is not one here`);
   }
+  bindHome(env.SKYTALE_HOME, env.SKYTALE_API_KEY);
   const scanner = new Scanner(env.SVS_BIN);
   let out;
   try {
